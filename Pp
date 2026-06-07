@@ -1,0 +1,82 @@
+here-- [[ สคริปต์อีเวนต์ภาษาไทย เวอร์ชันรันติดง่ายสไตล์ MM2 ]] --
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/zxciaz/VenyxUI/main/Source"))()
+local Venyx = Library.new("สคริปต์อีเวนต์สุดเทพ v2", "5013109572")
+
+-- [[ ตัวแปรตัวละคร ]] --
+local Player = game.Players.LocalPlayer
+local Character = Player.Character or Player.CharacterAdded:Wait()
+local Humanoid = Character:WaitForChild("Humanoid")
+
+-- สร้างหน้าเมนูหลัก
+local MainTab = Venyx:addPage("ฟังก์ชันเคลื่อนที่", "rbxassetid://4483345998")
+local DanceTab = Venyx:addPage("ท่าเต้น / อีโมต", "rbxassetid://4483345998")
+
+-- สร้างโซนปรับแต่ง
+local MovementSection = MainTab:addSection("ระบบช่วยเดิน/สไลด์")
+local EmoteSection = DanceTab:addSection("เลือกท่าเต้น")
+
+--- Horizontal Rule ---
+
+-- 1. ฟังก์ชัน Infinity Slide (สไลด์ไม่จำกัด)
+MovementSection:addToggle("เปิดใช้งาน Infinity Slide", false, function(Value)
+    _G.InfSlide = Value
+    task.spawn(function()
+        while _G.InfSlide do
+            task.wait(0.1)
+            if Humanoid and Humanoid.MoveDirection.Magnitude > 0 then
+                Character.PrimaryPart.Velocity = Character.PrimaryPart.CFrame.LookVector * 65
+            end
+        end
+    end)
+end)
+
+-- 2. ฟังก์ชัน E-Hop (กระโดดกระต่ายปั๊มความเร็ว)
+MovementSection:addToggle("เปิดใช้งาน E-Hop (โดดรัวๆ)", false, function(Value)
+    _G.EHop = Value
+    task.spawn(function()
+        while _G.EHop do
+            task.wait(0.05)
+            if game:GetService("UserInputService"):IsKeyDown(Enum.KeyCode.Space) then
+                if Humanoid.FloorMaterial ~= Enum.Material.Air then
+                    Humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+                    Character.PrimaryPart.Velocity = Character.PrimaryPart.Velocity + (Character.PrimaryPart.CFrame.LookVector * 5)
+                end
+            end
+        end
+    end)
+end)
+
+--- Horizontal Rule ---
+
+-- ระบบสั่งเต้น (Emote)
+local function PlayEmote(emoteName)
+    local chatService = game:GetService("ReplicatedStorage"):FindFirstChild("DefaultChatSystemChatEvents")
+    if chatService then
+        chatService.SayMessageRequest:FireServer("/e " .. emoteName, "All")
+    else
+        game:GetService("TextChatService").TextChannels.RBXSystem:DisplayMessage("กำลังใช้ท่าเต้น: " .. emoteName, "System")
+    end
+end
+
+EmoteSection:addButton("🕺 ท่าเต้น 1 (Dance)", function()
+    PlayEmote("dance")
+end)
+
+EmoteSection:addButton("🕺 ท่าเต้น 2 (Dance2)", function()
+    PlayEmote("dance2")
+end)
+
+EmoteSection:addButton("🕺 ท่าเต้น 3 (Dance3)", function()
+    PlayEmote("dance3")
+end)
+
+EmoteSection:addButton("😂 ท่าหัวเราะ (Laugh)", function()
+    PlayEmote("laugh")
+end)
+
+EmoteSection:addButton("👋 ท่าโบกมือ (Wave)", function()
+    PlayEmote("wave")
+end)
+
+-- เปิดหน้าต่างเมนูเริ่มต้น
+Venyx:SelectPage(MainTab, true)
